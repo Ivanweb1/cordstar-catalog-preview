@@ -305,8 +305,9 @@ row((ds.length>1?ds.slice(0,-1).join(', ')+' и '+ds[ds.length-1]:ds[0])+' мм'
 if(!groups.length&&by['Применение'])row(axis&&eds.length?'Все диаметры':'Техника',by['Применение'],f('apps'));
 if(!f('apps').children.length){f('apps').hidden=true;f('apps-title').hidden=true}
 var all=f('chars');
-if(axis&&eds.length)row(axis,uniq(eds,axis).join('; '),all);
-EXTRA.forEach(function(t){if(!by[t])row(t,uniq(eds,t).join('; '),all)});
+function axisRow(t,vals){var m=axisMeta(t),low=m.name.toLowerCase();if(/^(грузопод|длина|диаметр)/.test(low)){var pts=[];vals.forEach(function(v){var ms=String(v).match(/\d+(?:[.,]\d+)?/g);if(ms)ms.forEach(function(x){var n=num(x);if(n>0)pts.push(n)})});pts.sort(function(a,b){return a-b});if(pts.length){var u=m.unit||(/диаметр/.test(low)?'мм':''),suf=u?' '+u:'',f0=String(pts[0]).replace('.',','),f1=String(pts[pts.length-1]).replace('.',',');row(m.name,pts[0]===pts[pts.length-1]?f0+suf:'от '+f0+' до '+f1+suf,all);return}}row(t,vals.join('; '),all)}
+if(axis&&eds.length)axisRow(axis,uniq(eds,axis));
+EXTRA.forEach(function(t){if(!by[t])axisRow(t,uniq(eds,t))});
 chars.forEach(function(c){if(!hidden(c.title))row(c.title,c.value,all)});
 if(by['Сертификаты'])setText('cert',by['Сертификаты']);
 var gal=arr(p.gallery).map(function(g){return g.img}).filter(Boolean);
